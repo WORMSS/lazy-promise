@@ -23,3 +23,34 @@ async function main() {
   const value = await myPromise; // now factory has been called.
 }
 ```
+
+There is no secret or special sauce to this package.. It's just a PromiseLike object that doesn't
+call the factory method until something attempts to await (or .then()) it.
+
+```ts
+function lazyThenable<T>(factory: () => T | PromiseLike<T>): PromiseLike<T> {
+  let promise: Promise<T>;
+  return {
+    then<TResult1 = T, TResult2 = never>(
+      onfulfilled?: (value: T) => TResult1 | PromiseLike<TResult1>,
+      onrejected?: (reason: any) => TResult2 | PromiseLike<TResult2>,
+    ): PromiseLike<TResult1 | TResult2> {
+      return (promise ??= Promise.resolve(factory())).then(onfulfilled, onrejected);
+    },
+  };
+}
+```
+
+And for those who think TS is the devil, and just want to copy/paste the end result, then
+here you go, nice and simples.
+
+```js
+function lazyThenable(factory) {
+  let promise;
+  return {
+    then(onfulfilled, onrejected) {
+      return (promise ??= Promise.resolve(factory())).then(onfulfilled, onrejected);
+    },
+  };
+}
+```
