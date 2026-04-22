@@ -1,17 +1,16 @@
 # @wormss/lazy-promise
 
-Because sometimes you don't want a promise to run any code until atleast something awaits it
+Because sometimes you don't want a promise to run any code until at least something awaits it
 
 ```bash
 npm i @wormss/lazy-promise
 ```
 
 ```ts
+// Pick your import of choice
 import { lazyThenable } from '@wormss/lazy-promise';
 import { lazyPromise } from '@wormss/lazy-promise';
 import { lazy } from '@wormss/lazy-promise';
-
-// Pick your import of choice
 
 async function main() {
   const myPromise = lazyThenable(() => {
@@ -21,11 +20,13 @@ async function main() {
 
   // .... some more big stuff..
   const value = await myPromise; // now factory has been called.
+  const value2 = await myPromise; // factory is NOT called again — same result reused.
 }
 ```
 
-There is no secret or special sauce to this package.. It's just a PromiseLike object that doesn't
-call the factory method until something attempts to await (or .then()) it.
+There is no secret or special sauce to this package. It's just a PromiseLike object that doesn't
+call the factory method until something attempts to await (or `.then()`) it. Once called, the
+result is cached — repeated awaits share the same promise without re-invoking the factory.
 
 ```ts
 function lazyThenable<T>(factory: () => T | PromiseLike<T>): PromiseLike<T> {
