@@ -1,6 +1,6 @@
 {
   "name": "@wormss/lazy-promise",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "lazy promise execution",
   "license": "ISC",
   "author": "Colin Richardson <wormssmail@gmail.com>",
